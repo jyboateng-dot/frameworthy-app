@@ -118,3 +118,4 @@ frameworthy_codebase.zip
 
 __pycache__/
 *.pyc
+!functions/.env.frameworthyco-9c78c
