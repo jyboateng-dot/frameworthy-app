@@ -5,7 +5,7 @@ const DeliveryPolicyPage = ({ navigate }) => (
     <LegalPageLayout
         navigate={navigate}
         title="Delivery Policy"
-        metaDescription="Production timelines and delivery details for FrameWorthy orders in the United Kingdom and Jersey."
+        metaDescription="Production timelines and delivery details for FrameWorthy orders in Jersey."
         effectiveDate="15 July 2026"
     >
         <LegalSection title="1. Overview">
@@ -22,7 +22,7 @@ const DeliveryPolicyPage = ({ navigate }) => (
 
         <LegalSection title="3. Delivery Locations and Costs">
             <p>
-                The current collection is available for delivery in the United Kingdom and Jersey. Standard delivery and applicable tax are included in the live GBP quote.
+                The current collection is available for delivery in Jersey. Standard delivery and applicable tax are included in the live GBP quote.
             </p>
             <p>
                 Any optional shipping upgrade will be shown before payment. No separate standard-delivery payment is due to the courier.

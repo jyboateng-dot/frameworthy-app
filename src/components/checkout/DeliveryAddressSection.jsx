@@ -6,7 +6,7 @@ import { getAddressLookupProvider, isAddressLookupConfigured, lookupDeliveryAddr
 const inputClass = 'mt-1 w-full rounded-lg border border-stone-200 bg-white px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-[#c9a84c]';
 
 export default function DeliveryAddressSection({
-    address, onChange, countryCode, onCountryChange, isUpdatingCountry, countryError,
+    address, onChange, countryCode, isUpdatingCountry, countryError,
     savedAddresses, selectedAddressId, onAddressSelect, isFetchingAddresses,
     lookupEnabled = isAddressLookupConfigured(), lookup = lookupDeliveryAddresses,
     provider = getAddressLookupProvider(),
@@ -17,7 +17,6 @@ export default function DeliveryAddressSection({
     const [searching, setSearching] = useState(false);
     const [manual, setManual] = useState(false);
     const [moreFields, setMoreFields] = useState(false);
-    const [countryOpen, setCountryOpen] = useState(false);
     const [postcodeTouched, setPostcodeTouched] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [needsCompletion, setNeedsCompletion] = useState(false);
@@ -50,7 +49,7 @@ export default function DeliveryAddressSection({
             ? postcodeOverride
             : address.postalOrZipCode;
         if (!isGeoapify && !isValidDeliveryPostalCode(countryCode, postcode)) {
-            setLookupError(countryCode === 'JE' ? 'Enter a Jersey postcode, for example JE2 3AA.' : 'Enter a UK postcode, for example SW1A 1AA.');
+            setLookupError('Enter a Jersey postcode, for example JE2 3AA.');
             return;
         }
         controller.current?.abort();
@@ -111,11 +110,8 @@ export default function DeliveryAddressSection({
                 {showCard && <button type="button" onClick={() => setEditing(true)} className="text-sm underline underline-offset-4">Change address</button>}
             </div>
             <div className="mb-4 flex items-center gap-3 text-sm">
-                {countryOpen ? <label className="flex flex-1 items-center gap-3">Country
-                    <select aria-label="Delivery country" value={countryCode} disabled={isUpdatingCountry} onChange={event => { onCountryChange(event.target.value); setCountryOpen(false); }} className="rounded-lg border border-stone-200 px-3 py-2">
-                        <option value="GB">United Kingdom</option><option value="JE">Jersey</option>
-                    </select>
-                </label> : <><span>{deliveryCountryName(countryCode)}</span><button type="button" disabled={isUpdatingCountry} onClick={() => setCountryOpen(true)} className="text-xs text-stone-500 underline underline-offset-4">Change country</button></>}
+                <span>{deliveryCountryName(countryCode)}</span>
+                <span className="text-xs text-stone-500">FrameWorthy currently delivers to Jersey only.</span>
                 {isUpdatingCountry && <span role="status" className="text-xs text-stone-500">Updating delivery price…</span>}
             </div>
             {countryError && <p role="alert" className="mb-3 text-sm text-red-700">{countryError}</p>}
@@ -146,7 +142,7 @@ export default function DeliveryAddressSection({
                     </label>
                     {lookupEnabled && !isGeoapify && searching && <span role="status" className="shrink-0 pb-3 text-xs text-stone-500">Finding…</span>}
                 </div>}
-                {postcodeInvalid && (!lookupEnabled || !isGeoapify || manual) && <p id="checkout-postcode-error" className="text-xs text-red-700">{countryCode === 'JE' ? 'Enter a Jersey postcode, starting with JE.' : 'Enter a UK postcode. For a Jersey address, change the country to Jersey.'}</p>}
+                {postcodeInvalid && (!lookupEnabled || !isGeoapify || manual) && <p id="checkout-postcode-error" className="text-xs text-red-700">Enter a Jersey postcode, starting with JE. FrameWorthy currently delivers to Jersey only.</p>}
                 {lookupError && <p role="alert" className="text-sm text-stone-600">{lookupError}</p>}
                 {results.length > 0 && <div className="block text-xs font-medium text-stone-700">
                     <span id="address-results-label">Choose your address</span>

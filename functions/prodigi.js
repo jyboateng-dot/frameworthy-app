@@ -90,9 +90,16 @@ const normaliseQuoteItems = (items) => {
     }));
 };
 
+// FrameWorthy delivers to Jersey only. Add country codes here to open other destinations.
+const DELIVERY_COUNTRIES = ['JE'];
+
 const buildQuotePayload = (input) => {
+    const destinationCountryCode = cleanCode(input?.destinationCountryCode, 2, 'destination country code');
+    if (!DELIVERY_COUNTRIES.includes(destinationCountryCode)) {
+        throw new Error('FrameWorthy currently delivers to Jersey addresses only.');
+    }
     const payload = {
-        destinationCountryCode: cleanCode(input?.destinationCountryCode, 2, 'destination country code'),
+        destinationCountryCode,
         items: normaliseQuoteItems(input?.items),
     };
     if (input?.currencyCode) payload.currencyCode = cleanCode(input.currencyCode, 3, 'currency code');

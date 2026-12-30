@@ -1,5 +1,6 @@
 import prodigiCatalog from '../data/prodigiCatalog.json';
 import { parseCustomSize } from '../data/constants';
+import { DEFAULT_DELIVERY_COUNTRY } from './deliveryAddress';
 
 const BOX_FAMILIES = ['box', 'box-mounted', 'box-float', 'box-mounted-float', 'box-motheye', 'box-mounted-motheye'];
 const CLASSIC_FAMILIES = ['classic', 'classic-mounted', 'classic-float', 'classic-mounted-float', 'classic-motheye', 'classic-mounted-motheye'];
@@ -210,7 +211,7 @@ const hasEquivalentPhysicalSize = (candidate, product) => {
     return Math.abs(candidateShort - productShort) <= 0.35 && Math.abs(candidateLong - productLong) <= 0.35;
 };
 
-export const prodigiBaseProductForProduct = (product, destinationCountryCode = 'GB') => {
+export const prodigiBaseProductForProduct = (product, destinationCountryCode = DEFAULT_DELIVERY_COUNTRY) => {
     if (!product) return null;
     const baseFamily = CLASSIC_FAMILIES.includes(product.family)
         ? 'classic'
@@ -252,7 +253,7 @@ export const prodigiBaseProductForProduct = (product, destinationCountryCode = '
 
 export const resolveProdigiBaseProduct = (frame, size, configuration = {}) => {
     const product = resolveProdigiProduct(frame, size, configuration);
-    return prodigiBaseProductForProduct(product, configuration.destinationCountryCode || 'GB');
+    return prodigiBaseProductForProduct(product, configuration.destinationCountryCode || DEFAULT_DELIVERY_COUNTRY);
 };
 
 export const prodigiConfigurationFromSelection = (selection) => ({
@@ -262,7 +263,7 @@ export const prodigiConfigurationFromSelection = (selection) => ({
         ? 'Motheye'
         : selection?.attributes?.glaze === 'Float glass' ? 'Float glass' : 'Acrylic / Perspex',
     wrap: selection?.attributes?.wrap || '',
-    destinationCountryCode: selection?.destinationCountryCode || 'GB',
+    destinationCountryCode: selection?.destinationCountryCode || DEFAULT_DELIVERY_COUNTRY,
 });
 
 export const isProdigiConfigurationAvailable = (frame, size, configuration) =>

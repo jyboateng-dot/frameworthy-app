@@ -1,8 +1,9 @@
+import { isDeliveryCountrySupported, JERSEY_ONLY_MESSAGE } from '../utils/deliveryAddress';
 import { getProdigiQuote } from './prodigi';
 import { prodigiBaseProductForProduct, prodigiConfigurationFromSelection, resolveProdigiProduct } from '../utils/prodigiFlow';
 
 export async function quoteCheckoutDestination(items, countryCode, { quoteProduct = getProdigiQuote, resolveProduct = resolveProdigiProduct, resolveBaseProduct = prodigiBaseProductForProduct } = {}) {
-    if (!['GB', 'JE'].includes(countryCode)) throw new Error('Choose United Kingdom or Jersey for delivery.');
+    if (!isDeliveryCountrySupported(countryCode)) throw new Error(JERSEY_ONLY_MESSAGE);
     const products = items.map(item => {
         const product = resolveProduct(item.selectedFrame, item.selectedSize, {
             ...prodigiConfigurationFromSelection(item.prodigi), destinationCountryCode: countryCode,

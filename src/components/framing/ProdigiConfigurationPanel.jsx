@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
+import { DEFAULT_DELIVERY_COUNTRY } from '../../utils/deliveryAddress';
 import { useUnit } from '../../context/UnitContext';
 import { getProdigiQuote, prodigiAttributesForProduct } from '../../services/prodigi';
 import {
@@ -68,7 +69,7 @@ export default function ProdigiConfigurationPanel({
     const [mountColor, setMountColor] = useState(initial.mountColor);
     const [glaze, setGlaze] = useState(initial.glaze);
     const [wrap, setWrap] = useState(initial.wrap);
-    const destination = selection?.destinationCountryCode || 'GB';
+    const destination = selection?.destinationCountryCode || DEFAULT_DELIVERY_COUNTRY;
     const [quoteError, setQuoteError] = useState('');
     const [isQuoting, setIsQuoting] = useState(false);
     const autoQuoteAttemptRef = useRef('');
