@@ -54,12 +54,17 @@ describe('Prodigi API integration', () => {
     });
 
     it('builds a constrained v4 quote request', () => {
-        expect(buildQuotePayload({ destinationCountryCode: 'gb', shippingMethod: 'standard', items: [item] }))
+        expect(buildQuotePayload({ destinationCountryCode: 'je', shippingMethod: 'standard', items: [item] }))
             .toEqual({
-                destinationCountryCode: 'GB',
+                destinationCountryCode: 'JE',
                 shippingMethod: 'Standard',
                 items: [{ ...item, assets: [{ printArea: 'default' }] }],
             });
+    });
+
+    it('refuses quotes and orders for destinations outside Jersey', () => {
+        expect(() => buildQuotePayload({ destinationCountryCode: 'GB', items: [item] })).toThrow(/Jersey/);
+        expect(() => buildQuotePayload({ destinationCountryCode: 'GH', items: [item] })).toThrow(/Jersey/);
     });
 
     it('keeps the key server-side and calls the sandbox by default', async () => {
@@ -67,7 +72,7 @@ describe('Prodigi API integration', () => {
             ok: true,
             json: async () => ({ outcome: 'Created', quotes: [] }),
         });
-        await createQuote({ apiKey: 'sandbox-secret', environment: 'sandbox', input: { destinationCountryCode: 'GB', items: [item] }, fetchImpl });
+        await createQuote({ apiKey: 'sandbox-secret', environment: 'sandbox', input: { destinationCountryCode: 'JE', items: [item] }, fetchImpl });
         expect(fetchImpl).toHaveBeenCalledWith('https://api.sandbox.prodigi.com/v4.0/quotes', expect.objectContaining({
             method: 'POST',
             headers: expect.objectContaining({ 'X-API-Key': 'sandbox-secret' }),
@@ -80,7 +85,7 @@ describe('Prodigi API integration', () => {
             shippingMethod: 'Standard',
             recipient: {
                 name: 'Test Customer', email: 'test@example.com', phoneNumber: '+44123456789',
-                address: { line1: '1 Test Road', postalOrZipCode: 'SW1A 1AA', countryCode: 'GB', townOrCity: 'London' },
+                address: { line1: '1 Test Road', postalOrZipCode: 'JE2 3AA', countryCode: 'JE', townOrCity: 'Jersey' },
             },
             items: [{ ...item, assetUrl: 'https://images.example.com/print.jpg' }],
         });
@@ -143,7 +148,7 @@ describe('Prodigi API integration', () => {
                 totalCost: { amount: '37.82', currency: 'GBP' },
             } },
             baseQuote: { shipmentMethod: 'Standard', costSummary: { items: { amount: '22.00', currency: 'GBP' } } },
-            input: { destinationCountryCode: 'GB', items: [item] },
+            input: { destinationCountryCode: 'JE', items: [item] },
             signingKey: 'test-secret', exchangeRates: { GBP: 20 },
         });
         expect(retail).toMatchObject({
@@ -160,26 +165,26 @@ describe('Prodigi API integration', () => {
 
     it('accepts only the matching uncustomized base SKU for a configurable frame', () => {
         const selected = buildQuotePayload({
-            destinationCountryCode: 'GB',
+            destinationCountryCode: 'JE',
             items: [{ sku: 'GLOBAL-CFPM-MOTH-8X10', copies: 1, attributes: { color: 'black', glaze: 'Motheye', mount: '2.4mm' } }],
         });
         expect(buildBaseQuotePayload({
-            destinationCountryCode: 'GB',
+            destinationCountryCode: 'JE',
             baseItem: { sku: 'GLOBAL-CFP-8X10', copies: 1, attributes: { color: 'black', glaze: 'Acrylic / Perspex', mount: 'No mount / Mat' } },
         }, selected).items[0].sku).toBe('GLOBAL-CFP-8X10');
         expect(() => buildBaseQuotePayload({
-            destinationCountryCode: 'GB',
+            destinationCountryCode: 'JE',
             baseItem: { sku: 'GLOBAL-CFP-A5', copies: 1, attributes: { color: 'black', glaze: 'Acrylic / Perspex', mount: 'No mount / Mat' } },
         }, selected)).toThrow(/base frame/i);
     });
 
     it('allows the standard image wrap as the base for other canvas edge finishes', () => {
         const selected = buildQuotePayload({
-            destinationCountryCode: 'GB',
+            destinationCountryCode: 'JE',
             items: [{ sku: 'GLOBAL-CAN-8X10', copies: 1, attributes: { wrap: 'MirrorWrap' } }],
         });
         const base = buildBaseQuotePayload({
-            destinationCountryCode: 'GB',
+            destinationCountryCode: 'JE',
             baseItem: { sku: 'GLOBAL-CAN-8X10', copies: 1, attributes: { wrap: 'ImageWrap' } },
         }, selected);
         expect(base.items[0].attributes.wrap).toBe('ImageWrap');

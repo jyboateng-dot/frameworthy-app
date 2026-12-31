@@ -1,4 +1,4 @@
-import { isValidDeliveryPostalCode, normalizePostalCode } from '../utils/deliveryAddress';
+import { isDeliveryCountrySupported, JERSEY_ONLY_MESSAGE, isValidDeliveryPostalCode, normalizePostalCode } from '../utils/deliveryAddress';
 
 // This is a browser lookup key, never an account management key. Restrict it
 // to the app's domains and set spending limits in the provider dashboard.
@@ -9,7 +9,7 @@ const providerKey = (provider) => provider === 'ideal'
 export const isAddressLookupConfigured = () => ['geoapify', 'ideal'].includes(getAddressLookupProvider()) && Boolean(providerKey(getAddressLookupProvider()));
 
 export async function lookupDeliveryAddresses(query, countryCode, { signal, provider = getAddressLookupProvider(), apiKey = providerKey(provider), fetchImpl = fetch } = {}) {
-    if (!['GB', 'JE'].includes(countryCode)) throw new Error('Choose United Kingdom or Jersey for delivery.');
+    if (!isDeliveryCountrySupported(countryCode)) throw new Error(JERSEY_ONLY_MESSAGE);
     if (provider === 'geoapify') return lookupGeoapify(query, countryCode, { signal, apiKey, fetchImpl });
     if (provider !== 'ideal') throw new Error('Address search is unavailable. Please enter your address manually.');
     const postcode = query;

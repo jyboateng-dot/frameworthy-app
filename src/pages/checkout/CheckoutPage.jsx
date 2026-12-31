@@ -20,7 +20,7 @@ import Price from '../../components/common/Price';
 import { getThumbnailUrl } from '../../services/storage';
 import DeliveryAddressSection from '../../components/checkout/DeliveryAddressSection';
 import { quoteCheckoutDestination } from '../../services/checkoutDelivery';
-import { isGbJerseyCountry, isValidDeliveryPostalCode, normalizePostalCode } from '../../utils/deliveryAddress';
+import { DEFAULT_DELIVERY_COUNTRY, isDeliveryCountrySupported, isValidDeliveryPostalCode, normalizePostalCode } from '../../utils/deliveryAddress';
 
 const PAYSTACK_PUBLIC_KEY = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY;
 const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID;
@@ -38,7 +38,7 @@ const CheckoutPage = () => {
     const checkoutItems = useMemo(() => cartItems.filter(item => item.isSelected), [cartItems]);
     const prodigiDestinations = [...new Set(checkoutItems.map(item => item.prodigi?.destinationCountryCode).filter(Boolean))];
     const hasProdigiItems = prodigiDestinations.length > 0;
-    const prodigiDestination = prodigiDestinations[0] || 'GH';
+    const prodigiDestination = prodigiDestinations[0] || DEFAULT_DELIVERY_COUNTRY;
     const checkoutCurrencies = [...new Set(checkoutItems.map(item => item.currency || 'GHS'))];
     const checkoutCurrency = checkoutCurrencies[0] || 'GHS';
     const hasMixedCurrencies = checkoutCurrencies.length > 1;
@@ -219,6 +219,17 @@ const CheckoutPage = () => {
         }
     };
 
+    // Carts saved before the Jersey-only change may still point at another country.
+    // Re-quote them for Jersey once, so the customer sees Jersey prices and delivery.
+    const hasUnsupportedDestination = prodigiDestinations.some(code => !isDeliveryCountrySupported(code));
+    const jerseyMoveTried = useRef(false);
+    useEffect(() => {
+        if (!hasUnsupportedDestination || jerseyMoveTried.current || isUpdatingCountry) return;
+        jerseyMoveTried.current = true;
+        changeDeliveryCountry(DEFAULT_DELIVERY_COUNTRY);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [hasUnsupportedDestination]);
+
     const [isProcessing, setIsProcessing] = useState(false);
     const [paypalCheckout, setPaypalCheckout] = useState(null);
     const paypalCheckoutRef = useRef(null);
@@ -299,11 +310,13 @@ const CheckoutPage = () => {
             setError('Items shipping to different countries must be checked out separately.');
             return;
         }
+        if (hasUnsupportedDestination) {
+            setError('FrameWorthy currently delivers to Jersey addresses only. Please wait while we update your delivery, or review your cart.');
+            return;
+        }
         const normalizedPostalCode = normalizePostalCode(postalOrZipCode);
         if (hasProdigiItems && !isValidDeliveryPostalCode(prodigiDestination, normalizedPostalCode)) {
-            setError(isGbJerseyCountry(prodigiDestination)
-                ? 'Please enter a valid UK or Jersey postcode, for example SW1A 1AA.'
-                : 'Please enter the postal code required for delivery.');
+            setError('Please enter a Jersey postcode starting with JE, for example JE2 3AA.');
             return;
         }
 
