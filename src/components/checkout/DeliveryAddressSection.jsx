@@ -110,8 +110,10 @@ export default function DeliveryAddressSection({
                 {showCard && <button type="button" onClick={() => setEditing(true)} className="text-sm underline underline-offset-4">Change address</button>}
             </div>
             <div className="mb-4 flex items-center gap-3 text-sm">
-                <span>{deliveryCountryName(countryCode)}</span>
-                <span className="text-xs text-stone-500">FrameWorthy currently delivers to Jersey only.</span>
+                <span className="group relative inline-block">
+                    <button type="button" aria-describedby="jersey-only-tip" className="cursor-help font-medium underline decoration-dotted underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c9a84c]">{deliveryCountryName(countryCode)}</button>
+                    <span id="jersey-only-tip" role="tooltip" className="pointer-events-none absolute bottom-full left-0 z-10 mb-2 hidden w-56 rounded-lg bg-stone-900 px-3 py-2 text-xs font-normal text-white shadow-lg group-hover:block group-focus-within:block">FrameWorthy currently delivers to Jersey only.</span>
+                </span>
                 {isUpdatingCountry && <span role="status" className="text-xs text-stone-500">Updating delivery price…</span>}
             </div>
             {countryError && <p role="alert" className="mb-3 text-sm text-red-700">{countryError}</p>}

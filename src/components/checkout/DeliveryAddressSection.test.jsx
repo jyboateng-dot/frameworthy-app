@@ -84,4 +84,9 @@ describe('simple delivery checkout', () => {
         expect(screen.getByRole('status')).toHaveTextContent('house name');
         expect(screen.getByRole('link', { name: 'Powered by Geoapify' })).toHaveAttribute('href', 'https://www.geoapify.com/');
     });
+
+    it('explains the Jersey-only delivery in a tooltip on the country name', () => {
+        render(<Harness />);
+        expect(screen.getByRole('button', { name: 'Jersey' })).toHaveAccessibleDescription('FrameWorthy currently delivers to Jersey only.');
+    });
 });
