@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
+import InfoTooltip from '../../components/common/InfoTooltip';
 import { useLocation } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import {
@@ -231,19 +232,6 @@ const WALL_COLORS = [
     { id: 'urbane-bronze', name: 'Urbane Bronze', hex: '#54504a' },
     { id: 'charcoal', name: 'Charcoal', hex: '#333333' },
 ];
-
-// Reusable micro-interaction glassmorphic info tooltip
-const InfoTooltip = ({ text }) => {
-    return (
-        <div className="group relative inline-block cursor-help ml-[2px] align-super select-none -translate-y-[1.5px] opacity-35 hover:opacity-85 transition-opacity">
-            <Info size={9} strokeWidth={2.5} className="text-stone-600" />
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden group-hover:block w-52 p-3 bg-stone-900/95 backdrop-blur-sm text-stone-100 text-[10px] font-normal leading-relaxed rounded-xl shadow-xl border border-stone-850 pointer-events-none z-50 text-center normal-case tracking-normal">
-                <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-stone-900/95" />
-                {text}
-            </div>
-        </div>
-    );
-};
 
 const CustomizeFramePage = ({
     uploadedImage,
